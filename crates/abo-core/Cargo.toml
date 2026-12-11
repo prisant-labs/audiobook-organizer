@@ -53,7 +53,7 @@ serde_json = { workspace = true }
 # documented `FILE_ATTRIBUTE_*` constants, so no winapi/windows-sys direct dep is
 # added. ISO-8601 timestamps are hand-formatted (Hinnant civil-from-days), so the
 # core still carries no chrono/time dependency (migration 0001 comment).
-walkdir = "2"
+walkdir = "3"
 
 # v0.2.0 Phase 2 (F-101 exclude patterns, the minimal ruleset scope for this
 # release): globset compiles the caller-supplied exclude glob strings into a
@@ -123,7 +123,7 @@ csv = "1"
 # E:/Projects/product-on-purpose/repo-sync-tool) so a silent lofty bump cannot
 # change what the recorded FD-14 verdict was measured against, nor what the cover
 # reader was tested over.
-lofty = "=0.25.4"
+lofty = "=0.26.0"
 
 # blake3 computes the content hash that turns a duplicate CANDIDATE into a
 # proven duplicate (F-702, v0.6.0 P2). Chosen over SHA-256 for throughput: this
@@ -142,7 +142,7 @@ lofty = "=0.25.4"
 #
 # EXACT-pinned per the workspace convention, so a silent bump cannot change what
 # a persisted hash means.
-blake3 = "=1.8.7"
+blake3 = "=1.8.9"
 
 # v0.2.0 Phase 2 (FD-19 LongPathsEnabled detection): read the registry value
 # HKLM SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled to decide
