@@ -10,6 +10,18 @@ updates:
     groups:
       rust-dependencies:
         patterns: ["*"]
+    # `tauri build` refuses to run when a Tauri crate and its npm package differ
+    # in major or minor version, and dependabot groups cargo and npm separately,
+    # so it can only ever move one half. Minor and major Tauri upgrades are done
+    # by hand in one change that moves both halves; patches still flow here.
+    # The matching npm ignore is below. Found on #81 (2026-12-18).
+    ignore:
+      - dependency-name: "tauri"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "tauri-build"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "tauri-plugin-*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: npm
     directory: "/"
     schedule:
@@ -25,6 +37,10 @@ updates:
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # The npm half of the Tauri rule on the cargo entry above: hold the
+      # @tauri-apps packages to patches so they stay on the crates' minor.
+      - dependency-name: "@tauri-apps/*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
