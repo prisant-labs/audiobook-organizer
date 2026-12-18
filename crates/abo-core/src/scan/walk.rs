@@ -206,15 +206,19 @@ pub fn walk_with_job(
                     continue;
                 }
 
-                // walkdir metadata with follow_links(false) is symlink metadata,
-                // so a junction reports its own attributes (reparse + directory),
-                // not its target's. May fail under a permission deny; then we
-                // still record the entry from its (readdir-provided) file type.
+                // walkdir metadata with follow_links(false) describes the entry
+                // itself, so a junction reports its own attributes (reparse +
+                // directory), not its target's. On Windows, walkdir 3 stores it
+                // from the directory listing, so it cannot fail here; elsewhere
+                // it re-queries the path and may fail under a permission deny,
+                // and then we still record the entry from its file type.
                 let meta = entry.metadata().ok();
 
                 #[cfg(windows)]
                 let (is_reparse, dir_attr) = {
-                    use std::os::windows::fs::MetadataExt;
+                    // walkdir 3 returns its own `Metadata`, not `std::fs::Metadata`,
+                    // so the attributes come through walkdir's extension trait.
+                    use walkdir::os::windows::MetadataExt;
                     match &meta {
                         Some(m) => {
                             let a = m.file_attributes();
