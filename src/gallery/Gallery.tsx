@@ -110,6 +110,12 @@ function Chrome() {
             Evening
           </a>
         </p>
+        <p className="mt-1 text-sm text-ink-3">
+          Every screen inside the real app shell, at a 1024 by 768 window:{" "}
+          <a className="text-link underline" href="?screens">
+            whole screens
+          </a>
+        </p>
       </header>
 
       <div className="grid grid-cols-2 gap-6">
