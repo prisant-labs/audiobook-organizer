@@ -4,6 +4,16 @@
 
 This file follows the agents.md open standard: agent-neutral instructions for any AI agent working in this repository (Claude, Codex, and others). Claude Code also reads `CLAUDE.md` for Claude-specific overlays.
 
+## Read first
+
+Before any planning or code work, read in this order:
+
+1. `PRODUCT.md`: the design contract. Authoritative for users, purpose, tone, and design principles.
+2. `EXECUTION.md`: governance, branching model, CI shape, and the human-only approval gates.
+3. `docs/internal/product-requirements.md`: features, epics, IPC surface, schema, error taxonomy.
+4. `docs/internal/program-roadmap.md`: the release ladder, gates, and descope triggers.
+5. The current release folder under `docs/internal/releases/<version>-<codename>/`: its `spec.md` and `implementation-plan.md` are the acceptance criteria and the task breakdown for whatever you are building right now.
+
 ## Repository layout
 
 - `PRODUCT.md`: the design contract (users, purpose, brand personality, design principles).
@@ -19,14 +29,15 @@ Stack: Tauri v2, Rust, React, TypeScript, shadcn/ui, SQLite via sqlx, tauri-spec
 
 ## Conventions
 
-- Never use em-dashes (U+2014) or en-dashes (U+2013) anywhere: docs, code, commits. Use " - ", a comma, a colon, or a sentence break. Numeric ranges use plain hyphens (2-5).
-- Every reference ID carries its handle on first use per section: "F-506 (dry-run HTML report)", not a bare ID.
+- Never use em-dashes (U+2014) or en-dashes (U+2013) anywhere: chat, docs, code, commits. Use " - ", a comma, a colon, or a sentence break. Numeric ranges use plain hyphens (2-5).
+- Every reference ID carries its handle on first use per section: "F-506 (dry-run HTML report)", "D-14 (provenance in v1)", never a bare ID.
 - Plain-language register in all user-facing copy: books, library, duplicates, organize, Archive. Never operations, ops, dedupe, manifest, or dashboard in anything a user sees. (Revised by FD-47: "shelves" retired for "library", "copies" for "duplicates" per FD-46, "set aside" for "Archive" per FD-42, and the whole "tidy" family for "organize" per FD-48.)
 - Branch-first: short-lived feature branches off `main`, opened as PRs, per `EXECUTION.md`. Do not commit directly to `main`.
 - Acceptance criteria live only in release specs (`docs/internal/releases/<version>/spec.md`). Roadmap and release plans aggregate and reference AC; they never author it.
-- Use conventional commits (`feat:`, `fix:`, `docs:`, `chore:`).
+- Use conventional commits (`feat:`, `fix:`, `docs:`, `chore:`). Never commit secrets, credentials, or `.env` files.
+- Prefer editing an existing file over creating a new one unless the release plan calls for a new file.
 - Record architectural decisions as MADR v4 ADRs in `docs/internal/decisions/`.
-- See `CLAUDE.md` for Claude Code-specific rules and model-tiering assignment.
+- See `CLAUDE.md` for the model-tiering assignment, which applies to Claude Code only.
 
 ## Safety invariants
 
@@ -43,16 +54,24 @@ These are non-negotiable product invariants, not suggestions:
 
 Some actions require explicit human approval and must never be taken autonomously: any Real (non-dry-run) apply against the actual library, publishing releases or tags, the public-repo flip, spending money, and rewriting git history. See `EXECUTION.md` for the full allowlist and governance detail.
 
+## UI work
+
+Any surface, component, or copy change touching the GUI must conform to the design system document (once authored, at `docs/internal/design-system.md`) as well as `PRODUCT.md`'s anti-references and design principles. When the two seem to disagree, `PRODUCT.md` wins.
+
+## Local-only material
+
+`_local/` (and any `_LOCAL/`) is reference-only scratch: prototypes, discovery notes, prior-work rescues, planning drafts. It is gitignored and never committed. Treat it as input to read, not a place to write anything that needs to survive review.
+
 ## Windows-first
 
 This is a Windows 11 desktop product first. Write examples with Windows paths. macOS support is compiles-in-CI honesty only, not a current design target, unless a decision record says otherwise.
 
 ## Vocabulary discipline
 
-The product-facing vocabulary is narrow and deliberate: books, library, duplicates, organize, Archive, undo. Internal engineering terms such as operations, dedupe, manifest, journal, quarantine, or dashboard belong in code and internal docs, never on a screen, dialog, toast, or exported report a user reads.
+The product-facing vocabulary is deliberate and narrow: books, library, duplicates, organize, Archive, undo. Internal engineering terms (operations, ops, dedupe, manifest, journal, quarantine, dashboard) belong in code, ADRs, and `docs/internal/`, never in a screen, dialog, toast, or exported report a user reads. If a spec or a prototype uses one of these terms on a user-facing surface, that is a defect to flag, not a pattern to copy.
 
-"Organize" is a verb with no noun form, and FD-48 retires the noun rather than substituting one. Where copy needs a noun it uses one the register already carries: "the plan", "the changes", or "run". Engineering identifiers such as `needs_tidy_books` and the "tidying-blocked" error code are out of scope: they are IPC and schema names no user reads.
+"Organize" is a verb with no noun form, and FD-48 retires the noun rather than substituting one. Where copy needs a noun it uses one the register already carries: "the plan" for what is being reviewed, "the changes" for what it would do, "run" for one past execution (History rows read "Real run" beside "Practice run"). Engineering identifiers are out of scope: `needs_tidy_books`, `blocks_further_tidying` and the "tidying-blocked" error code are IPC and schema names no user reads, and renaming them is a migration, not a copy change.
 
 ## When sources disagree
 
-If an instruction, a spec, or a prototype conflicts with `PRODUCT.md` or a ratified decision record (`D-nn` or `FD-nn`, cited in a release spec or the roadmap), the decision record wins. Flag the conflict rather than silently picking a side, unless it is already resolved in a decision record you can cite.
+If an instruction, a spec, or a prototype conflicts with `PRODUCT.md` or a ratified decision record (`D-nn` or `FD-nn`, cited in a release spec or the roadmap), the decision record wins. Do not silently pick a side: note the conflict and ask, unless it is already resolved in a decision record you can cite.
